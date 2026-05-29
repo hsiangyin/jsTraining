@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>證券開戶數位化 — UX 案例研究</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --ink-soft: #4a4a4a;
+      --ink-mute: #888;
+      --surface: #fafaf8;
+      --surface-card: #fff;
+      --accent: #1a3a5c;
+      --accent-light: #e8eff7;
+      --accent-mid: #4a7ab5;
+      --success: #1a7a4a;
+      --success-light: #e8f5ee;
+      --warn: #7a4a1a;
+      --warn-light: #f5ede8;
+      --divider: #e8e8e4;
+      --radius: 12px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Helvetica Neue', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 250, 248, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--divider);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      color: var(--ink-mute);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* HERO */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 96px 40px 72px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: var(--ink-soft);
+      margin-bottom: 32px;
+      max-width: 420px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-mute);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .meta-value {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .hero-visual {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-mid) 100%);
+      border-radius: 20px;
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 240px; height: 240px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+    .hero-visual::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 180px; height: 180px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .ipad-mock {
+      background: #fff;
+      border-radius: 16px;
+      width: 220px;
+      padding: 20px 16px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 1;
+    }
+    .ipad-progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .progress-dot {
+      height: 4px;
+      border-radius: 2px;
+      flex: 1;
+    }
+    .progress-dot.done { background: var(--accent-mid); }
+    .progress-dot.active { background: var(--accent); }
+    .progress-dot.pending { background: #e0e0e0; }
+    .ipad-step {
+      font-size: 10px;
+      color: var(--ink-mute);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .ipad-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .ipad-field {
+      background: #f5f5f5;
+      border-radius: 6px;
+      height: 28px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+    .ipad-field-label {
+      font-size: 9px;
+      color: var(--ink-mute);
+    }
+    .ipad-field.filled { background: var(--accent-light); }
+    .ipad-field.filled .ipad-field-label { color: var(--accent); font-weight: 600; }
+    .ipad-btn {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .hero-badge {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 10px 16px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-badge strong { display: block; font-size: 20px; font-weight: 700; }
+
+    /* SECTION */
+    section { padding: 80px 40px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-mid);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 40px;
+    }
+    .section-divider { border: none; border-top: 1px solid var(--divider); }
+
+    /* CHALLENGE GRID */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    .challenge-card {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .challenge-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag-before {
+      font-size: 10px;
+      background: var(--warn-light);
+      color: var(--warn);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .tag-after {
+      font-size: 10px;
+      background: var(--success-light);
+      color: var(--success);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .challenge-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .challenge-table td {
+      font-size: 13px;
+      padding: 8px 0;
+      vertical-align: top;
+      border-bottom: 1px solid var(--divider);
+    }
+    .challenge-table tr:last-child td { border-bottom: none; }
+    .challenge-table td:first-child {
+      color: var(--ink-mute);
+      width: 40%;
+      font-weight: 500;
+    }
+    .challenge-table td:last-child { color: var(--ink); }
+
+    /* INSIGHT BANNER */
+    .insight-banner {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      margin: 40px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .insight-banner::before {
+      content: '"';
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      font-size: 180px;
+      font-family: Georgia, serif;
+      color: rgba(255,255,255,0.08);
+      line-height: 1;
+    }
+    .insight-banner p {
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 600;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+    .insight-banner .insight-source {
+      font-size: 12px;
+      opacity: 0.6;
+      margin-top: 12px;
+      font-weight: 400;
+    }
+
+    /* JTBD */
+    .jtbd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .jtbd-card {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .jtbd-header {
+      padding: 16px 24px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .jtbd-header.customer { background: var(--accent-light); color: var(--accent); }
+    .jtbd-header.staff { background: #f0f0f0; color: var(--ink-soft); }
+    .jtbd-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .jtbd-icon.customer { background: var(--accent); }
+    .jtbd-icon.staff { background: var(--ink-soft); }
+    .jtbd-rows { padding: 8px 0; }
+    .jtbd-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 12px;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 13px;
+    }
+    .jtbd-row:last-child { border-bottom: none; }
+    .jtbd-tier {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-mute);
+      padding-top: 2px;
+    }
+    .jtbd-insight { color: var(--ink); }
+
+    /* STRATEGY */
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .strategy-card {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .strategy-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-mute);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .strategy-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .strategy-change {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .change-before {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--warn);
+    }
+    .change-after {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--success);
+      font-weight: 600;
+    }
+    .change-icon {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; flex-shrink: 0;
+    }
+    .change-icon.x { background: var(--warn-light); color: var(--warn); }
+    .change-icon.check { background: var(--success-light); color: var(--success); }
+
+    /* FLOW COMPARISON */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .flow-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--divider);
+    }
+    .flow-header {
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .flow-header.old { background: var(--warn-light); color: var(--warn); }
+    .flow-header.new { background: var(--success-light); color: var(--success); }
+    .flow-body { background: var(--surface-card); padding: 20px; }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .flow-step:not(:last-child) {
+      border-bottom: 1px dashed var(--divider);
+    }
+    .step-dot {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-dot.old { background: var(--warn-light); color: var(--warn); }
+    .step-dot.new { background: var(--success-light); color: var(--success); }
+    .step-text { font-size: 13px; }
+    .step-text strong { font-weight: 600; display: block; }
+    .step-text span { font-size: 12px; color: var(--ink-mute); }
+
+    /* HIGHLIGHTS */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .highlight-card {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .highlight-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .highlight-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .highlight-card p { font-size: 13px; color: var(--ink-soft); }
+
+    /* OUTCOMES */
+    .outcomes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .outcome-card {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+    }
+    .outcome-icon { font-size: 32px; margin-bottom: 12px; }
+    .outcome-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+
+    /* REFLECTION */
+    .reflection {
+      background: var(--surface-card);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 48px;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .reflection-quote {
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .reflection-sub {
+      font-size: 14px;
+      color: var(--ink-mute);
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--divider);
+      padding: 32px 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      nav .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 64px 20px 48px; gap: 40px; }
+      .hero-visual { height: 280px; }
+      section { padding: 56px 20px; }
+      .challenge-grid,
+      .jtbd-grid,
+      .flow-grid { grid-template-columns: 1fr; }
+      .strategy-grid,
+      .highlights-grid,
+      .outcomes-grid { grid-template-columns: 1fr; }
+      .reflection { padding: 32px 24px; }
+      footer { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Portfolio</span>
+  <ul class="nav-links">
+    <li><a href="#challenge">挑戰</a></li>
+    <li><a href="#insights">洞察</a></li>
+    <li><a href="#strategy">策略</a></li>
+    <li><a href="#outcomes">成果</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">UX Case Study · 金融科技</span>
+    <h1>證券開戶<br>數位化體驗設計</h1>
+    <p class="hero-sub">
+      將高焦慮的紙本開戶流程，轉化為兼顧專業感與速度感的 iPad 數位體驗——讓客戶安心，讓櫃台高效。
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">角色</span>
+        <span class="meta-value">UX Designer</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">類型</span>
+        <span class="meta-value">服務設計 · 互動設計</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">目標時間</span>
+        <span class="meta-value">10–15 分鐘完成開戶</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="ipad-mock">
+      <div class="ipad-progress">
+        <div class="progress-dot done"></div>
+        <div class="progress-dot done"></div>
+        <div class="progress-dot active"></div>
+        <div class="progress-dot pending"></div>
+        <div class="progress-dot pending"></div>
+      </div>
+      <div class="ipad-step">步驟 3 / 5</div>
+      <div class="ipad-title">風險承受能力確認</div>
+      <div class="ipad-field filled"><span class="ipad-field-label">✓ 投資經驗：3–5 年</span></div>
+      <div class="ipad-field filled"><span class="ipad-field-label">✓ 年收入級距：已填寫</span></div>
+      <div class="ipad-field"><span class="ipad-field-label">投資目標（請選擇）</span></div>
+      <div class="ipad-btn">繼續下一步</div>
+    </div>
+    <div class="hero-badge">
+      <strong>↑ 效率大幅提升</strong>
+      流程更順、錯誤更少
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- CHALLENGE -->
+<section id="challenge">
+  <div class="container">
+    <div class="section-label">Problem Space</div>
+    <h2 class="section-title">表面是效率問題，<br>本質是體驗問題</h2>
+
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <h3><span class="tag-before">Before</span> 傳統紙本痛點</h3>
+        <table class="challenge-table">
+          <tr><td>表面問題</td><td>真正的設計挑戰</td></tr>
+          <tr><td>紙本效率低</td><td>開戶是一段高焦慮、低掌控感的體驗</td></tr>
+          <tr><td>想導入 iPad</td><td>數位化容易增加學習成本與溝通摩擦</td></tr>
+          <tr><td>要加快流程</td><td>快 ≠ 趕，必須兼顧專業感與安心感</td></tr>
+        </table>
+      </div>
+      <div class="challenge-card">
+        <h3><span class="tag-after">Context</span> 專案背景</h3>
+        <table class="challenge-table">
+          <tr><td>法規環境</td><td>表單繁複、高度合規導向</td></tr>
+          <tr><td>傳統流程</td><td>耗時易出錯、送件成本高</td></tr>
+          <tr><td>組織目標</td><td>推動數位化，但前台體驗風險高</td></tr>
+          <tr><td>體驗目標</td><td>10–15 分鐘完成，主觀感受「專業、快速」</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- INSIGHTS -->
+<section id="insights" style="background: #fff;">
+  <div class="container">
+    <div class="section-label">User Insights</div>
+    <h2 class="section-title">雙角色的需求洞察</h2>
+
+    <div class="jtbd-grid">
+      <div class="jtbd-card">
+        <div class="jtbd-header customer">
+          <div class="jtbd-icon customer">👤</div>
+          客戶的 JTBD
+        </div>
+        <div class="jtbd-rows">
+          <div class="jtbd-row">
+            <div class="jtbd-tier">功能性</div>
+            <div class="jtbd-insight">希望一次完成、不被退件</div>
+          </div>
+          <div class="jtbd-row">
+            <div class="jtbd-tier">社交性</div>
+            <div class="jtbd-insight">希望自己看起來是「正常、專業的投資人」</div>
+          </div>
+          <div class="jtbd-row">
+            <div class="jtbd-tier">情感性</div>
+            <div class="jtbd-insight">希望有人掌控流程，我只要配合即可</div>
+          </div>
+        </div>
+      </div>
+      <div class="jtbd-card">
+        <div class="jtbd-header staff">
+          <div class="jtbd-icon staff">🏢</div>
+          櫃台人員的 JTBD
+        </div>
+        <div class="jtbd-rows">
+          <div class="jtbd-row">
+            <div class="jtbd-tier">功能性</div>
+            <div class="jtbd-insight">快速完成、合規、好送件</div>
+          </div>
+          <div class="jtbd-row">
+            <div class="jtbd-tier">社交性</div>
+            <div class="jtbd-insight">在客戶面前顯得熟練、專業</div>
+          </div>
+          <div class="jtbd-row">
+            <div class="jtbd-tier">情感性</div>
+            <div class="jtbd-insight">不想當「人肉說明書」</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-banner">
+      <p>專業感與快速感，來自流程節奏與角色分工，<br>而不只是操作速度。</p>
+      <div class="insight-source">— Highlight Insight</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- STRATEGY -->
+<section id="strategy">
+  <div class="container">
+    <div class="section-label">Design Strategy</div>
+    <h2 class="section-title">三項服務設計策略</h2>
+
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <div class="strategy-num">策略一</div>
+        <h3>重新定義 iPad 的角色</h3>
+        <div class="strategy-change">
+          <div class="change-before">
+            <div class="change-icon x">✕</div>
+            表單載體
+          </div>
+          <div class="change-after">
+            <div class="change-icon check">✓</div>
+            開戶流程的節奏引導器
+          </div>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="strategy-num">策略二</div>
+        <h3>雙角色介面思維</h3>
+        <div class="strategy-change">
+          <div class="change-before">
+            <div class="change-icon x">✕</div>
+            單一視角、資訊過載
+          </div>
+          <div class="change-after">
+            <div class="change-icon check">✓</div>
+            客戶看「當下該做的事」<br>櫃台看「流程狀態與風險提示」
+          </div>
+        </div>
+      </div>
+      <div class="strategy-card">
+        <div class="strategy-num">策略三</div>
+        <h3>專業感來自「預判」</h3>
+        <div class="strategy-change">
+          <div class="change-before">
+            <div class="change-icon x">✕</div>
+            出錯後再處理
+          </div>
+          <div class="change-after">
+            <div class="change-icon check">✓</div>
+            系統提前處理常見錯誤<br>櫃台提前介入高風險欄位
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow comparison -->
+    <div class="section-label" style="margin-top: 0;">Service Flow</div>
+    <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 24px;">流程重構對比</h3>
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-header old">紙本流程 — 多次往返</div>
+        <div class="flow-body">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-dot old">1</div>
+              <div class="step-text">
+                <strong>客戶填寫</strong>
+                <span>不確定 → 詢問 → 重填</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-dot old">2</div>
+              <div class="step-text">
+                <strong>櫃台檢查</strong>
+                <span>發現錯誤 → 退回修正</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-dot old">3</div>
+              <div class="step-text">
+                <strong>多次往返</strong>
+                <span>效率與情緒皆低落</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-header new">iPad 數位流程 — 一次完成</div>
+        <div class="flow-body">
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-dot new">1</div>
+              <div class="step-text">
+                <strong>流程分段引導</strong>
+                <span>逐步完成，建立掌控感</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-dot new">2</div>
+              <div class="step-text">
+                <strong>即時檢核提示</strong>
+                <span>錯誤即時提示、預防退件</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="step-dot new">3</div>
+              <div class="step-text">
+                <strong>一次完成送件</strong>
+                <span>客戶安心、櫃台高效</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- HIGHLIGHTS -->
+<section style="background: #fff;">
+  <div class="container">
+    <div class="section-label">Design Highlights</div>
+    <h2 class="section-title">關鍵體驗設計亮點</h2>
+
+    <div class="highlights-grid">
+      <div class="highlight-card">
+        <div class="highlight-num">01</div>
+        <h3>段落式表單設計</h3>
+        <p>降低認知負擔，每個段落只專注一件事，完成後建立顯著的進度感與成就感。</p>
+      </div>
+      <div class="highlight-card">
+        <div class="highlight-num">02</div>
+        <h3>櫃台節奏控制設計</h3>
+        <p>介面設計讓櫃台從「被動解釋」轉為「主動引導」，掌控流程節奏與客戶情緒。</p>
+      </div>
+      <div class="highlight-card">
+        <div class="highlight-num">03</div>
+        <h3>電子簽名作為完成確認</h3>
+        <p>不只是法規步驟，而是心理收尾——簽名代表確認與承諾，給客戶明確的結束感。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- OUTCOMES -->
+<section id="outcomes">
+  <div class="container">
+    <div class="section-label">Impact & Outcomes</div>
+    <h2 class="section-title">成果與影響</h2>
+
+    <div class="outcomes-grid">
+      <div class="outcome-card">
+        <div class="outcome-icon">⏱</div>
+        <p>開戶流程時間<br><strong>明顯縮短</strong></p>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-icon">✅</div>
+        <p>一次送件成功率<br><strong>顯著提升</strong></p>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-icon">⭐</div>
+        <p>客戶回饋<br><strong>「清楚、專業」</strong></p>
+      </div>
+    </div>
+
+    <div class="reflection">
+      <div class="reflection-quote">
+        「數位化不是把紙變成螢幕，<br>而是重新分配——誰該思考、誰該被照顧。」
+      </div>
+      <div class="reflection-sub">專案反思 · Project Reflection</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>UX Case Study — 證券開戶數位化體驗設計</p>
+</footer>
+
+</body>
+</html>
